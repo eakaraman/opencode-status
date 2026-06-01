@@ -5,17 +5,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
     private let monitor = LogMonitor()
+    private var hostingView: NSHostingView<StatusBarIconView>!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         if let button = statusItem.button {
-            let iconView = StatusBarIconView(monitor: monitor)
-            let hostingView = NSHostingView(rootView: iconView)
-            hostingView.frame = NSRect(x: 0, y: 0, width: 80, height: NSStatusBar.system.thickness)
-            hostingView.autoresizingMask = [.width, .height]
+            let iconView = StatusBarIconView(monitor: monitor) { [weak self] width in
+                self?.statusItem.length = width
+                self?.hostingView?.frame = NSRect(x: 0, y: 0, width: width, height: NSStatusBar.system.thickness)
+            }
+            hostingView = NSHostingView(rootView: iconView)
+            hostingView.frame = NSRect(x: 0, y: 0, width: 100, height: NSStatusBar.system.thickness)
             button.addSubview(hostingView)
-            button.frame = hostingView.frame
+            
             button.action = #selector(togglePopover)
             button.target = self
         }

@@ -78,11 +78,6 @@ final class LogMonitor: ObservableObject {
         let mtime = fileModificationDate(logURL)
         lastActivity = mtime
 
-        if let mtime = mtime, Date().timeIntervalSince(mtime) > 30 {
-            update(status: .idle, message: nil, sessionPath: sessionPath)
-            return
-        }
-
         let tailBlock = tail(file: logURL, lines: 500)
         let tailShort = tail(file: logURL, lines: 30)
 
