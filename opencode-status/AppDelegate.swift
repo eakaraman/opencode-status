@@ -19,8 +19,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             hostingView.frame = NSRect(x: 0, y: 0, width: 100, height: NSStatusBar.system.thickness)
             button.addSubview(hostingView)
             
-            button.action = #selector(togglePopover)
+            button.action = #selector(mouseClickHandler)
             button.target = self
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
 
         popover = NSPopover()
@@ -37,14 +38,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         monitor.stop()
     }
 
-    @objc private func togglePopover() {
+    @objc private func mouseClickHandler() {
         guard let button = statusItem.button else { return }
 
-        if popover.isShown {
-            popover.performClose(nil)
+        let event = NSApp.currentEvent
+        if event?.type == .rightMouseUp {
+            let menu = NSMenu()
+            menu.addItem(NSMenuItem(title: "Quit OpenCode", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+            statusItem.menu = menu
+            button.performClick(nil)
+            statusItem.menu = nil
         } else {
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-            NSApp.activate(ignoringOtherApps: true)
+            if popover.isShown {
+                popover.performClose(nil)
+            } else {
+                popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+                NSApp.activate(ignoringOtherApps: true)
+            }
         }
     }
 }

@@ -64,6 +64,13 @@ struct StatusPopoverView: View {
                     .buttonStyle(.bordered)
                     .controlSize(.small)
                 }
+
+                Button(action: quitApp) {
+                    Label("Quit", systemImage: "power")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
             }
         }
         .padding()
@@ -83,6 +90,10 @@ struct StatusPopoverView: View {
             path = FileManager.default.homeDirectoryForCurrentUser.path + path.dropFirst()
         }
         NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+    }
+
+    private func quitApp() {
+        NSApplication.shared.terminate(nil)
     }
 }
 
